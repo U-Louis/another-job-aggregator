@@ -24,6 +24,9 @@ forbiddenStrings:
   - territorial
   - paie
   - paiement
+  - iot
+  - ios
+  - android
 
 
 sources:
@@ -33,6 +36,8 @@ sources:
     enabled: true
     query:
       country: fr
-      what_or: développeur developpeur développement logiciel web typescript PHP symfony laravel javascript
       where: caen normandie
-      what_exclude: ''
+      what: remote
+      what_or: developpeur développement logiciel web typescript PHP symfony laravel javascript
+      what_or_remote: ''
+      what_exclude_remote: ''
