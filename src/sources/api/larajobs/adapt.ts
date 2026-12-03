@@ -99,7 +99,7 @@ function adaptJob(job: LarajobsJob): JobOffer | undefined {
 }
 
 export function adapt(rawPayload: unknown): JobOffer[] {
-  const jobs = larajobsResponseSchema.parse(rawPayload)
+  const { data: jobs } = larajobsResponseSchema.parse(rawPayload)
   return jobs
     .map(adaptJob)
     .filter((offer): offer is JobOffer => offer !== undefined)

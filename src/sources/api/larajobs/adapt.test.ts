@@ -21,9 +21,9 @@ test("adapt maps fixture jobs to JobOffer fields", () => {
   const offers = adapt(fixture)
 
   assert.ok(offers.length > 0)
-  assert.equal(offers.length, fixture.length)
+  assert.equal(offers.length, fixture.data.length)
 
-  const first = fixture[0]
+  const first = fixture.data[0]
   const mapped = offers[0]
   const url = expectedUrl(first.url)
   const description = (first.tags ?? [])
@@ -66,21 +66,23 @@ test("adapt derives remote policy from the location string", () => {
 })
 
 test("adapt strips referral params and uses tags as the description", () => {
-  const offers = adapt([
-    {
-      id: 1,
-      organization: "Acme",
-      title: "Laravel Developer",
-      location: "Remote",
-      url: "https://larajobs.com/job/1?utm_source=larajobs&utm_medium=referral",
-      salary: "  $100,000  ",
-      published_at: "2026-11-16T16:51:21.000000Z",
-      tags: [
-        { name: "Laravel", slug: "laravel" },
-        { name: "PHP", slug: "php" },
-      ],
-    },
-  ])
+  const offers = adapt({
+    data: [
+      {
+        id: 1,
+        organization: "Acme",
+        title: "Laravel Developer",
+        location: "Remote",
+        url: "https://larajobs.com/job/1?utm_source=larajobs&utm_medium=referral",
+        salary: "  $100,000  ",
+        published_at: "2026-11-16T16:51:21.000000Z",
+        tags: [
+          { name: "Laravel", slug: "laravel" },
+          { name: "PHP", slug: "php" },
+        ],
+      },
+    ],
+  })
 
   assert.equal(offers[0]?.url, "https://larajobs.com/job/1")
   assert.equal(offers[0]?.salary, "$100,000")
@@ -90,18 +92,20 @@ test("adapt strips referral params and uses tags as the description", () => {
 })
 
 test("adapt treats a null salary as empty and falls back when company is blank", () => {
-  const offers = adapt([
-    {
-      id: 2,
-      organization: "   ",
-      title: "Tech Lead",
-      location: "Kaunas, Lithuania",
-      url: "https://larajobs.com/job/2",
-      salary: null,
-      published_at: "not-a-date",
-      tags: [],
-    },
-  ])
+  const offers = adapt({
+    data: [
+      {
+        id: 2,
+        organization: "   ",
+        title: "Tech Lead",
+        location: "Kaunas, Lithuania",
+        url: "https://larajobs.com/job/2",
+        salary: null,
+        published_at: "not-a-date",
+        tags: [],
+      },
+    ],
+  })
 
   assert.ok(offers[0])
   assert.equal(offers[0].salary, "")

@@ -27,4 +27,6 @@ export const larajobsJobSchema = z.object({
 
 export type LarajobsJob = z.infer<typeof larajobsJobSchema>
 
-export const larajobsResponseSchema = z.array(larajobsJobSchema)
+export const larajobsResponseSchema = z.object({
+  data: z.array(larajobsJobSchema),
+})
