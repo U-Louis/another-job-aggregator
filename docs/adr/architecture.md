@@ -139,6 +139,8 @@ Source jobs only sync Notion. Each one writes `review-created.json` (the pages t
 
 `configs/agents/review-rules.yaml` holds the rules. Each new card goes to a Cursor cloud agent: `grok-4.7`, effort `medium`, fast `false`, no repository, and no pull request. Each rule has an `id`, a `reason` (when to archive), and a `comment` (posted verbatim). The model picks at most one rule id. A match posts that comment, then sets Status to `archived`. No match leaves Status empty, so the card stays in the review queue. The model does not write the comment.
 
+Cards are reviewed one at a time with a 5 s pause between them, and the model catalog is fetched once per run. Each cloud agent is archived after its reply, so finished agents do not count toward the simultaneous-agent cap.
+
 `CURSOR_API_KEY` lives in `.env.local` / the `ENVLOCAL` secret. An empty key or an empty `rules` list skips the call. A failed card leaves Status empty, is logged on the `review` job, and is not retried on a later run.
 
 Search profiles live under `configs/search/`. The workflow matrix lists that folder only.

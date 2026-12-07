@@ -20,8 +20,15 @@ export type ReviewSummary = {
 /** One Cloud Agent at a time stays inside the plan's simultaneous-agent cap. */
 export const MAX_CONCURRENT_REVIEW_AGENTS = 1
 
+/** Gap between consecutive reviews, so a run stays under Cursor's per-minute request caps. */
+export const REVIEW_INTERVAL_MS = 5_000
+
 function errorMessage(err: unknown): string {
   return err instanceof Error ? err.message : String(err)
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
 export async function reviewCreatedPages(
@@ -30,6 +37,7 @@ export async function reviewCreatedPages(
   rules: ReviewRules,
   complete: (input: ReviewChatInput) => Promise<unknown>,
   onError: (message: string) => void,
+  pause: (ms: number) => Promise<void> = sleep,
 ): Promise<ReviewSummary> {
   const summary: ReviewSummary = { archived: 0, kept: 0, failed: 0 }
   if (rules.rules.length === 0 || pages.length === 0) {
@@ -84,8 +92,12 @@ export async function reviewCreatedPages(
 
   async function worker(): Promise<void> {
     while (nextIndex < pages.length) {
-      const page = pages[nextIndex]
+      const index = nextIndex
+      const page = pages[index]
       nextIndex += 1
+      if (index > 0) {
+        await pause(REVIEW_INTERVAL_MS)
+      }
       await reviewPage(page)
     }
   }

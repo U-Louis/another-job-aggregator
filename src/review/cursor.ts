@@ -68,23 +68,58 @@ export function parseReviewReply(text: string): unknown {
   }
 }
 
+let grokMediumCache: { apiKey: string; model: Promise<ReviewModelSelection> } | undefined
+
+/**
+ * Resolve the review model once per API key. Listing models for every card
+ * burned through Cursor's get_models cap (30/min). A failed lookup is not kept,
+ * so the next card retries it.
+ */
+export function cachedGrokMedium(
+  apiKey: string,
+  listModels: () => Promise<CatalogModel[]>,
+): Promise<ReviewModelSelection> {
+  if (grokMediumCache?.apiKey === apiKey) {
+    return grokMediumCache.model
+  }
+  const model = listModels().then(selectGrokMedium)
+  const entry = { apiKey, model }
+  grokMediumCache = entry
+  model.catch(() => {
+    if (grokMediumCache === entry) {
+      grokMediumCache = undefined
+    }
+  })
+  return model
+}
+
 export async function promptCursor(
   apiKey: string,
   system: string,
   user: string,
 ): Promise<string> {
   const { Agent, Cursor } = await import("@cursor/sdk")
-  const models = await Cursor.models.list({ apiKey })
-  const model = selectGrokMedium(models)
-  const result = await Agent.prompt(`${system}\n\n${JSON_INSTRUCTION}\n\n${user}`, {
-    apiKey,
-    model,
-    cloud: { repos: [] },
-  })
-  if (result.status !== "finished" || typeof result.result !== "string") {
-    throw new Error(result.error?.message ?? `Cursor review run ${result.status}`)
+  const model = await cachedGrokMedium(apiKey, () => Cursor.models.list({ apiKey }))
+  // Agent.prompt() only disconnects; the cloud agent stays alive and counts
+  // toward the plan's simultaneous-agent cap. Archive it after each reply.
+  const agent = await Agent.create({ apiKey, model, cloud: { repos: [] } })
+  try {
+    const run = await agent.send(`${system}\n\n${JSON_INSTRUCTION}\n\n${user}`)
+    const result = await run.wait()
+    if (result.status !== "finished" || typeof result.result !== "string") {
+      throw new Error(result.error?.message ?? `Cursor review run ${result.status}`)
+    }
+    return result.result
+  } finally {
+    await agent[Symbol.asyncDispose]()
+    try {
+      await Agent.archive(agent.agentId, { apiKey })
+    } catch (err) {
+      console.warn(
+        `Cursor agent ${agent.agentId} was not archived: ${err instanceof Error ? err.message : String(err)}`,
+      )
+    }
   }
-  return result.result
 }
 
 export async function completeCursorReview(

@@ -7,6 +7,7 @@ import type { NotionSyncClient } from "../core/notion-sync.ts"
 import { offer } from "../test/job-offer-fixture.ts"
 import {
   MAX_CONCURRENT_REVIEW_AGENTS,
+  REVIEW_INTERVAL_MS,
   reviewCreatedPages,
   reviewNewCards,
 } from "./apply.ts"
@@ -223,6 +224,47 @@ function waitUntil(ready: () => boolean): Promise<void> {
   })
 }
 
+test("reviewCreatedPages pauses between reviews, not before the first", async () => {
+  const notion = notionClient()
+  const pauses: number[] = []
+  const summary = await reviewCreatedPages(
+    notion.client,
+    [page("Role 0"), page("Role 1"), page("Role 2")],
+    rules,
+    async () => ({ ruleId: null }),
+    () => {
+      throw new Error("unexpected error")
+    },
+    async (ms) => {
+      pauses.push(ms)
+    },
+  )
+
+  assert.deepEqual(summary, { archived: 0, kept: 3, failed: 0 })
+  assert.deepEqual(pauses, [REVIEW_INTERVAL_MS, REVIEW_INTERVAL_MS])
+  assert.ok(REVIEW_INTERVAL_MS >= 2_000)
+})
+
+test("reviewCreatedPages keeps the pause after a failed review", async () => {
+  const notion = notionClient()
+  const pauses: number[] = []
+  const summary = await reviewCreatedPages(
+    notion.client,
+    [page("Role 0"), page("Role 1")],
+    rules,
+    async () => {
+      throw new Error("Cursor rate limit")
+    },
+    () => {},
+    async (ms) => {
+      pauses.push(ms)
+    },
+  )
+
+  assert.deepEqual(summary, { archived: 0, kept: 0, failed: 2 })
+  assert.deepEqual(pauses, [REVIEW_INTERVAL_MS])
+})
+
 test("reviewCreatedPages runs one cloud agent at a time", async () => {
   assert.equal(MAX_CONCURRENT_REVIEW_AGENTS, 1)
   const notion = notionClient()
@@ -257,6 +299,7 @@ test("reviewCreatedPages runs one cloud agent at a time", async () => {
     () => {
       throw new Error("unexpected error")
     },
+    async () => {},
   )
 
   try {
