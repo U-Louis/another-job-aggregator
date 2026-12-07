@@ -46,7 +46,7 @@ function resolveCompany(job: JtmsJob, url: string): string {
 }
 
 function resolveLocation(job: JtmsJob): string {
-  const locations = job.locations ?? []
+  const locations = (job.locations ?? []).filter((location) => location != null)
   if (locations.length === 0) {
     return ""
   }
@@ -69,7 +69,7 @@ function resolveLocation(job: JtmsJob): string {
 }
 
 export function mapRemotePolicy(
-  remote: z.infer<typeof JtmsRemoteFilterSchema> | undefined,
+  remote: z.infer<typeof JtmsRemoteFilterSchema> | null | undefined,
 ): RemotePolicy {
   switch (remote) {
     case "full":

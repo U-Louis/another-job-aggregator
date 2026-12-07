@@ -26,9 +26,9 @@ export const wttjQuerySchema = z.object({
 export type WttjQuery = z.infer<typeof wttjQuerySchema>
 
 export const wttjOfficeSchema = z.object({
-  city: z.string().optional(),
-  country: z.string().optional(),
-  country_code: z.string().optional(),
+  city: z.string().nullish(),
+  country: z.string().nullish(),
+  country_code: z.string().nullish(),
 })
 
 export const wttjOrganizationSchema = z.object({
@@ -40,19 +40,19 @@ export const wttjJobSchema = z.object({
   reference: z.string(),
   name: z.string(),
   slug: z.string(),
-  summary: z.string().optional(),
-  profile: z.string().nullable().optional(),
-  key_missions: z.array(z.string()).optional(),
-  language: z.string().optional(),
-  remote: wttjRemoteFilterSchema.optional(),
-  has_remote: z.boolean().optional(),
+  summary: z.string().nullish(),
+  profile: z.string().nullish(),
+  key_missions: z.array(z.string().nullable()).nullish(),
+  language: z.string().nullish(),
+  remote: wttjRemoteFilterSchema.nullish(),
+  has_remote: z.boolean().nullish(),
   published_at: z.string(),
-  salary_minimum: z.number().nullable().optional(),
-  salary_maximum: z.number().nullable().optional(),
-  salary_yearly_minimum: z.number().nullable().optional(),
-  salary_currency: z.string().nullable().optional(),
-  salary_period: z.string().nullable().optional(),
-  offices: z.array(wttjOfficeSchema).optional(),
+  salary_minimum: z.number().nullish(),
+  salary_maximum: z.number().nullish(),
+  salary_yearly_minimum: z.number().nullish(),
+  salary_currency: z.string().nullish(),
+  salary_period: z.string().nullish(),
+  offices: z.array(wttjOfficeSchema.nullable()).nullish(),
   organization: wttjOrganizationSchema,
 })
 

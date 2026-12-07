@@ -30,7 +30,7 @@ async function findLatestThreadId(
   const parsed = hnAlgoliaSearchSchema.parse(rawPayload)
 
   for (const hit of parsed.hits) {
-    if (isWhoIsHiringTitle(hit.title)) {
+    if (hit.title && isWhoIsHiringTitle(hit.title)) {
       return {
         threadId: Number(hit.objectID),
         threadTitle: hit.title,
@@ -50,7 +50,7 @@ async function fetchStory(
     fetchImpl,
   )
   const story = hnStorySchema.parse(rawPayload)
-  return story.kids ?? []
+  return (story.kids ?? []).filter((id): id is number => id != null)
 }
 
 async function fetchComment(
@@ -63,7 +63,7 @@ async function fetchComment(
   )
   const item = hnItemSchema.parse(rawPayload)
 
-  if (item.deleted || item.dead || !item.text || item.time === undefined) {
+  if (item.deleted || item.dead || !item.text || item.time == null) {
     return undefined
   }
 
@@ -71,7 +71,7 @@ async function fetchComment(
     id: item.id,
     text: item.text,
     time: item.time,
-    by: item.by,
+    by: item.by ?? undefined,
   }
 }
 

@@ -107,3 +107,25 @@ test("adapt normalizes publishedAt to ISO 8601", () => {
 
   assert.equal(offers[0]?.publishedAt, "2026-08-10T13:18:16.000Z")
 })
+
+test("adapt treats null location, company, and salary as missing", () => {
+  const offers = adapt({
+    results: [
+      {
+        title: "Null Fields",
+        redirect_url: "https://www.adzuna.fr/details/3",
+        created: "2026-08-10T13:18:16Z",
+        description: "Desc",
+        location: null,
+        company: null,
+        salary_min: null,
+        salary_max: null,
+        salary_currency: null,
+      },
+    ],
+  })
+
+  assert.equal(offers[0]?.location, "")
+  assert.equal(offers[0]?.salary, "")
+  assert.match(offers[0]?.company ?? "", /^unknown \(\d{5}\)$/)
+})

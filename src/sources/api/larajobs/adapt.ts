@@ -57,7 +57,8 @@ export function resolveRemote(location: string): RemotePolicy {
 
 function resolveDescription(job: LarajobsJob): string {
   return (job.tags ?? [])
-    .map((tag) => tag.name.trim())
+    .filter((tag) => tag != null)
+    .map((tag) => tag.name?.trim() ?? "")
     .filter((name) => name.length > 0)
     .join(", ")
 }

@@ -24,26 +24,26 @@ export const linkedinQuerySchema = z.object({
 export type LinkedInQuery = z.infer<typeof linkedinQuerySchema>
 
 export const linkedinBaseSalarySchema = z.object({
-  currency: z.string().optional(),
-  min_amount: z.number().optional(),
-  max_amount: z.number().optional(),
-  payment_period: z.string().optional(),
+  currency: z.string().nullish(),
+  min_amount: z.number().nullish(),
+  max_amount: z.number().nullish(),
+  payment_period: z.string().nullish(),
 })
 
 export const linkedinJobSchema = z.object({
   url: z.string(),
   job_title: z.string(),
-  company_name: z.string().optional(),
-  job_location: z.string().optional(),
-  job_summary: z.string().optional(),
-  job_posted_date: z.string().optional(),
-  job_base_pay_range: z.string().optional(),
-  base_salary: linkedinBaseSalarySchema.nullable().optional(),
+  company_name: z.string().nullish(),
+  job_location: z.string().nullish(),
+  job_summary: z.string().nullish(),
+  job_posted_date: z.string().nullish(),
+  job_base_pay_range: z.string().nullish(),
+  base_salary: linkedinBaseSalarySchema.nullish(),
   discovery_input: z
     .object({
-      remote: z.string().optional(),
+      remote: z.string().nullish(),
     })
-    .optional(),
+    .nullish(),
 })
 
 export const linkedinResponseSchema = z.array(linkedinJobSchema)

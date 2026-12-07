@@ -17,12 +17,12 @@ export const remotiveJobSchema = z.object({
   url: z.string(),
   title: z.string(),
   company_name: z.string(),
-  category: z.string().optional(),
-  tags: z.array(z.string()).optional(),
-  job_type: z.string().optional(),
+  category: z.string().nullish(),
+  tags: z.array(z.string().nullable()).nullish(),
+  job_type: z.string().nullish(),
   publication_date: z.string(),
-  candidate_required_location: z.string().optional(),
-  salary: z.string().optional(),
+  candidate_required_location: z.string().nullish(),
+  salary: z.string().nullish(),
   description: z.string(),
 })
 

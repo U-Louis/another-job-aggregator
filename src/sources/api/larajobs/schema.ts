@@ -9,8 +9,8 @@ export const larajobsQuerySchema = z.object({
 export type LarajobsQuery = z.infer<typeof larajobsQuerySchema>
 
 export const larajobsTagSchema = z.object({
-  name: z.string(),
-  slug: z.string().optional(),
+  name: z.string().nullish(),
+  slug: z.string().nullish(),
 })
 
 export const larajobsJobSchema = z.object({
@@ -18,11 +18,11 @@ export const larajobsJobSchema = z.object({
   organization: z.string(),
   title: z.string(),
   location: z.string(),
-  type: z.string().optional(),
+  type: z.string().nullish(),
   url: z.string(),
-  salary: z.string().nullable().optional(),
+  salary: z.string().nullish(),
   published_at: z.string(),
-  tags: z.array(larajobsTagSchema).optional(),
+  tags: z.array(larajobsTagSchema.nullable()).nullish(),
 })
 
 export type LarajobsJob = z.infer<typeof larajobsJobSchema>

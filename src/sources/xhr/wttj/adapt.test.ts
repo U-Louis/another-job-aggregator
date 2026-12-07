@@ -110,6 +110,60 @@ test("adapt maps remote policies from WTTJ values", () => {
   assert.equal(mapRemotePolicy("unknown"), "unknown")
 })
 
+test("adapt falls back to country when an office city is null", () => {
+  const offers = adapt({
+    hits: [
+      {
+        reference: "6",
+        name: "Null City Job",
+        slug: "null-city-job",
+        published_at: "2026-01-01T00:00:00Z",
+        offices: [
+          { city: "Paris", country: "France" },
+          { city: null, country: "France" },
+        ],
+        organization: { name: "Acme", slug: "acme" },
+      },
+    ],
+  })
+
+  assert.equal(offers[0]?.location, "Paris, France | France")
+})
+
+test("adapt accepts null on every optional office and description field", () => {
+  const offers = adapt({
+    hits: [
+      {
+        reference: "7",
+        name: "Nullable Job",
+        slug: "nullable-job",
+        published_at: "2026-01-01T00:00:00Z",
+        summary: null,
+        profile: null,
+        key_missions: ["Ship features", null],
+        language: null,
+        remote: null,
+        has_remote: null,
+        salary_minimum: null,
+        salary_maximum: null,
+        salary_yearly_minimum: null,
+        salary_currency: null,
+        salary_period: null,
+        offices: [
+          null,
+          { city: "Lyon", country: null, country_code: null },
+        ],
+        organization: { name: "Acme", slug: "acme" },
+      },
+    ],
+  })
+
+  assert.equal(offers[0]?.location, "Lyon")
+  assert.equal(offers[0]?.remote, "unknown")
+  assert.equal(offers[0]?.salary, "")
+  assert.match(offers[0]?.description ?? "", /Ship features/)
+})
+
 test("adapt normalizes publishedAt to ISO 8601", () => {
   const offers = adapt({
     hits: [

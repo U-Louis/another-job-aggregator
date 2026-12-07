@@ -18,17 +18,19 @@ export const adzunaJobSchema = z.object({
   redirect_url: z.string(),
   created: z.string(),
   description: z.string(),
-  location: z.object({
-    display_name: z.string(),
-  }),
+  location: z
+    .object({
+      display_name: z.string().nullish(),
+    })
+    .nullish(),
   company: z
     .object({
-      display_name: z.string().optional(),
+      display_name: z.string().nullish(),
     })
-    .optional(),
-  salary_min: z.number().optional(),
-  salary_max: z.number().optional(),
-  salary_currency: z.string().optional(),
+    .nullish(),
+  salary_min: z.number().nullish(),
+  salary_max: z.number().nullish(),
+  salary_currency: z.string().nullish(),
 })
 
 export const adzunaResponseSchema = z.object({

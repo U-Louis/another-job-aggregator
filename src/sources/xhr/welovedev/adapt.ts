@@ -34,13 +34,13 @@ function resolveCompany(job: WelovedevJob, url: string): string {
 function resolveLocation(job: WelovedevJob): string {
   const places = job.formattedPlaces ?? []
   return places
-    .map((place) => place.trim())
+    .map((place) => place?.trim() ?? "")
     .filter((place) => place.length > 0)
     .join(" | ")
 }
 
 export function mapRemotePolicy(
-  remote: z.infer<typeof welovedevRemoteFilterSchema> | undefined,
+  remote: z.infer<typeof welovedevRemoteFilterSchema> | null | undefined,
 ): RemotePolicy {
   switch (remote) {
     case "fullTime":
@@ -64,7 +64,7 @@ export const WELOVEDEV_JOBS_BASE = "https://welovedevs.com/app/jobs"
 
 export function formatSalary(job: WelovedevJob): string {
   const salary = job.details?.salary
-  if (salary === undefined) {
+  if (salary == null) {
     return ""
   }
 

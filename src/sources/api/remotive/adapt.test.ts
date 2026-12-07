@@ -85,3 +85,26 @@ test("adapt defaults location to Remote when absent", () => {
 
   assert.equal(offers[0]?.location, "Remote")
 })
+
+test("adapt treats null salary and location as missing", () => {
+  const offers = adapt({
+    jobs: [
+      {
+        id: 4,
+        url: "https://remotive.com/remote-jobs/software-development/test-4",
+        title: "Null Fields",
+        company_name: "Acme",
+        category: null,
+        tags: ["php", null],
+        job_type: null,
+        publication_date: "2026-01-01T00:00:00",
+        candidate_required_location: null,
+        salary: null,
+        description: "Desc",
+      },
+    ],
+  })
+
+  assert.equal(offers[0]?.location, "Remote")
+  assert.equal(offers[0]?.salary, "")
+})

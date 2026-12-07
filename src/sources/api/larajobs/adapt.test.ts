@@ -116,3 +116,23 @@ test("adapt treats a null salary as empty and falls back when company is blank",
   assert.match(offers[0].company, /^unknown \(\d{5}\)$/)
   assert.equal(offers[0].publishedAt, new Date(0).toISOString())
 })
+
+test("adapt skips null tags", () => {
+  const offers = adapt({
+    data: [
+      {
+        id: 3,
+        organization: "Acme",
+        title: "Developer",
+        location: "Remote",
+        type: null,
+        url: "https://larajobs.com/job/3",
+        salary: null,
+        published_at: "2026-01-01T00:00:00Z",
+        tags: [null, { name: null, slug: null }, { name: "PHP", slug: null }],
+      },
+    ],
+  })
+
+  assert.equal(offers[0]?.description, "PHP")
+})

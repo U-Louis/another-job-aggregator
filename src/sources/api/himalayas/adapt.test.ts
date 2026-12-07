@@ -104,6 +104,14 @@ test("adapt keeps the application link and uses Worldwide when unrestricted", ()
   assert.equal(offers[1]?.remote, "remote")
 })
 
+test("adapt treats a null location list as worldwide", () => {
+  const offers = adapt({
+    jobs: [job({ locationRestrictions: [null, "Germany"] })],
+  })
+
+  assert.equal(offers[0]?.location, "Germany")
+})
+
 test("adapt uses unknown company fallback with URL hash digits", () => {
   const offers = adapt({
     jobs: [job({ companyName: "   " })],
@@ -152,6 +160,10 @@ test("adapt formats salary bounds with currency and period", () => {
     "25000+ PLN",
   )
   assert.equal(formatSalary(job({ maxSalary: 35000 })), "up to 35000")
+  assert.equal(
+    formatSalary(job({ minSalary: null, maxSalary: null, currency: null })),
+    "",
+  )
   assert.equal(
     formatSalary(job({ salaryPeriod: "annual" })),
     "",

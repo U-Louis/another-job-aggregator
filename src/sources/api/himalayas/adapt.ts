@@ -40,9 +40,11 @@ function resolveCompany(job: HimalayasJob, url: string): string {
   return `unknown (${hashDigits(url)})`
 }
 
-function resolveLocation(restrictions: string[]): string {
-  const parts = restrictions
-    .map((part) => part.trim())
+function resolveLocation(
+  restrictions: Array<string | null> | null | undefined,
+): string {
+  const parts = (restrictions ?? [])
+    .map((part) => part?.trim() ?? "")
     .filter((part) => part.length > 0)
   if (parts.length === 0) {
     return "Worldwide"

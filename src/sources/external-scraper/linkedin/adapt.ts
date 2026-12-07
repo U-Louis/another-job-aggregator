@@ -59,10 +59,10 @@ export function formatSalary(job: LinkedInJob): string {
   const period = salary.payment_period?.trim()
   const periodSuffix = period ? `/${period}` : ""
 
-  if (salary.min_amount !== undefined && salary.max_amount !== undefined) {
+  if (salary.min_amount != null && salary.max_amount != null) {
     return `${salary.min_amount} - ${salary.max_amount}${suffix}${periodSuffix}`
   }
-  if (salary.min_amount !== undefined) {
+  if (salary.min_amount != null) {
     return `${salary.min_amount}+${suffix}${periodSuffix}`
   }
   return ""

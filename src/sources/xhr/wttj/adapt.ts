@@ -41,7 +41,7 @@ function resolveCompany(job: WttjJob, url: string): string {
 }
 
 function resolveLocation(job: WttjJob): string {
-  const offices = job.offices ?? []
+  const offices = (job.offices ?? []).filter((office) => office != null)
   if (offices.length === 0) {
     return ""
   }
@@ -102,7 +102,7 @@ function buildDescription(job: WttjJob): string {
   }
 
   const missions = (job.key_missions ?? [])
-    .map((mission) => mission.trim())
+    .map((mission) => mission?.trim() ?? "")
     .filter((mission) => mission.length > 0)
   if (missions.length > 0) {
     parts.push(missions.join("\n"))

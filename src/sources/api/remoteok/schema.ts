@@ -11,18 +11,18 @@ export type RemoteOkQuery = z.infer<typeof remoteokQuerySchema>
 
 export const remoteokJobSchema = z.object({
   id: z.union([z.string(), z.number()]),
-  slug: z.string().optional(),
+  slug: z.string().nullish(),
   url: z.string(),
-  apply_url: z.string().optional(),
+  apply_url: z.string().nullish(),
   position: z.string(),
   company: z.string(),
-  company_logo: z.string().optional(),
-  location: z.string().optional(),
+  company_logo: z.string().nullish(),
+  location: z.string().nullish(),
   description: z.string(),
   date: z.string(),
-  tags: z.array(z.string()).optional(),
-  salary_min: z.number().optional(),
-  salary_max: z.number().optional(),
+  tags: z.array(z.string().nullable()).nullish(),
+  salary_min: z.number().nullish(),
+  salary_max: z.number().nullish(),
 })
 
 export type RemoteOkJob = z.infer<typeof remoteokJobSchema>

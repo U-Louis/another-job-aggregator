@@ -13,7 +13,7 @@ export const hnCommentSchema = z.object({
   id: z.number(),
   text: z.string(),
   time: z.number(),
-  by: z.string().optional(),
+  by: z.string().nullish(),
 })
 
 export type HnComment = z.infer<typeof hnCommentSchema>
@@ -28,7 +28,7 @@ export type HnPayload = z.infer<typeof hnPayloadSchema>
 
 export const hnAlgoliaStoryHitSchema = z.object({
   objectID: z.string(),
-  title: z.string(),
+  title: z.string().nullish(),
 })
 
 export const hnAlgoliaSearchSchema = z.object({
@@ -37,14 +37,14 @@ export const hnAlgoliaSearchSchema = z.object({
 
 export const hnStorySchema = z.object({
   id: z.number(),
-  kids: z.array(z.number()).optional(),
+  kids: z.array(z.number().nullable()).nullish(),
 })
 
 export const hnItemSchema = z.object({
   id: z.number(),
-  text: z.string().optional(),
-  time: z.number().optional(),
-  by: z.string().optional(),
-  dead: z.boolean().optional(),
-  deleted: z.boolean().optional(),
+  text: z.string().nullish(),
+  time: z.number().nullish(),
+  by: z.string().nullish(),
+  dead: z.boolean().nullish(),
+  deleted: z.boolean().nullish(),
 })

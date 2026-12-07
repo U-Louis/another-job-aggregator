@@ -137,3 +137,29 @@ test("adapt maps hybrid and onsite work types from discovery_input", () => {
   assert.equal(offers[0]?.remote, "hybrid")
   assert.equal(offers[1]?.remote, "onsite")
 })
+
+test("adapt treats null salary and company fields as missing", () => {
+  const offers = adapt([
+    {
+      url: "https://www.linkedin.com/jobs/view/5",
+      job_title: "Null Fields",
+      company_name: null,
+      job_location: null,
+      job_summary: null,
+      job_posted_date: "2026-01-01T00:00:00.000Z",
+      job_base_pay_range: null,
+      base_salary: {
+        currency: null,
+        min_amount: null,
+        max_amount: null,
+        payment_period: null,
+      },
+      discovery_input: null,
+    },
+  ])
+
+  assert.equal(offers[0]?.location, "")
+  assert.equal(offers[0]?.salary, "")
+  assert.equal(offers[0]?.remote, "unknown")
+  assert.match(offers[0]?.company ?? "", /^unknown \(\d{5}\)$/)
+})

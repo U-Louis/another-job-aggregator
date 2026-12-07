@@ -24,49 +24,56 @@ export const welovedevQuerySchema = z.object({
 
 export type WelovedevQuery = z.infer<typeof welovedevQuerySchema>
 
+function optionalCoercedNumber() {
+  return z.preprocess(
+    (value) => (value === null ? undefined : value),
+    z.coerce.number().optional(),
+  )
+}
+
 export const welovedevRemotePolicySchema = z.object({
-  frequency: welovedevRemoteFilterSchema.optional(),
-  daysPerWeek: z.number().optional(),
-  needToBeClose: z.boolean().optional(),
+  frequency: welovedevRemoteFilterSchema.nullish(),
+  daysPerWeek: z.number().nullish(),
+  needToBeClose: z.boolean().nullish(),
 })
 
 export const welovedevSalarySchema = z.object({
-  min: z.number().optional(),
-  max: z.number().optional(),
-  maxPerYear: z.number().optional(),
-  currency: z.string().optional(),
-  recurrence: z.string().optional(),
+  min: z.number().nullish(),
+  max: z.number().nullish(),
+  maxPerYear: z.number().nullish(),
+  currency: z.string().nullish(),
+  recurrence: z.string().nullish(),
 })
 
 export const welovedevDetailsSchema = z.object({
-  remotePolicy: welovedevRemotePolicySchema.optional(),
-  salary: welovedevSalarySchema.optional(),
+  remotePolicy: welovedevRemotePolicySchema.nullish(),
+  salary: welovedevSalarySchema.nullish(),
 })
 
 export const welovedevSmallCompanySchema = z.object({
-  companyName: z.string().optional(),
-  seoAlias: z.string().optional(),
+  companyName: z.string().nullish(),
+  seoAlias: z.string().nullish(),
 })
 
 export const welovedevJobSchema = z.object({
   objectID: z.string(),
-  id: z.string().optional(),
+  id: z.string().nullish(),
   title: z.string(),
   seoAlias: z.string(),
-  status: z.string().optional(),
-  publishDate: z.coerce.number().optional(),
-  createdAt: z.coerce.number().optional(),
-  descriptionPreview: z.string().optional(),
-  mdDescription: z.string().optional(),
-  formattedPlaces: z.array(z.string()).optional(),
-  details: welovedevDetailsSchema.optional(),
-  smallCompany: welovedevSmallCompanySchema.optional(),
+  status: z.string().nullish(),
+  publishDate: optionalCoercedNumber(),
+  createdAt: optionalCoercedNumber(),
+  descriptionPreview: z.string().nullish(),
+  mdDescription: z.string().nullish(),
+  formattedPlaces: z.array(z.string().nullable()).nullish(),
+  details: welovedevDetailsSchema.nullish(),
+  smallCompany: welovedevSmallCompanySchema.nullish(),
 })
 
 export const welovedevSearchResultSchema = z.object({
   hits: z.array(welovedevJobSchema).default([]),
-  nbHits: z.number().optional(),
-  page: z.number().optional(),
+  nbHits: z.number().nullish(),
+  page: z.number().nullish(),
 })
 
 export const welovedevResponseSchema = z.object({

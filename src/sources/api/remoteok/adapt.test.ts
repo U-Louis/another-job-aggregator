@@ -105,4 +105,32 @@ test("adapt formats salary ranges and minimums", () => {
     formatSalary({ salary_min: 0, salary_max: 0 } as RemoteOkJob),
     "",
   )
+  assert.equal(
+    formatSalary({ salary_min: null, salary_max: null } as RemoteOkJob),
+    "",
+  )
+})
+
+test("adapt treats null location and apply url as missing", () => {
+  const offers = adapt([
+    {
+      id: 9,
+      slug: null,
+      url: "",
+      apply_url: null,
+      position: "Null Fields",
+      company: "Acme",
+      company_logo: null,
+      location: null,
+      description: "Desc",
+      date: "2026-01-01T00:00:00Z",
+      tags: ["dev", null],
+      salary_min: null,
+      salary_max: null,
+    },
+  ])
+
+  assert.equal(offers[0]?.location, "Remote")
+  assert.equal(offers[0]?.salary, "")
+  assert.equal(offers[0]?.url, "")
 })

@@ -30,30 +30,37 @@ export const jtmsQuerySchema = z.object({
 
 export type JtmsQuery = z.infer<typeof jtmsQuerySchema>
 
+function optionalCoercedNumber() {
+  return z.preprocess(
+    (value) => (value === null ? undefined : value),
+    z.coerce.number().optional(),
+  )
+}
+
 export const jtmsLocationSchema = z.object({
-  formattedAddress: z.string().optional(),
-  city: z.string().optional(),
-  country: z.string().optional(),
+  formattedAddress: z.string().nullish(),
+  city: z.string().nullish(),
+  country: z.string().nullish(),
 })
 
 export const jtmsJobSchema = z.object({
   objectID: z.string(),
-  id: z.string().optional(),
+  id: z.string().nullish(),
   title: z.string(),
-  slug: z.string().optional(),
-  locale: jtmsLocaleSchema.optional(),
-  remote: jtmsRemoteFilterSchema.optional(),
-  projectName: z.string().optional(),
-  projectMission: z.string().optional(),
-  content: z.string().optional(),
-  contentMarkdown: z.string().optional(),
-  profile: z.string().nullable().optional(),
-  salaryMin: z.coerce.number().optional(),
-  salaryMax: z.coerce.number().optional(),
-  salaryCurrency: z.string().optional(),
-  locations: z.array(jtmsLocationSchema).optional(),
-  updatedAt: z.coerce.number().optional(),
-  createdAt: z.coerce.number().optional(),
+  slug: z.string().nullish(),
+  locale: jtmsLocaleSchema.nullish(),
+  remote: jtmsRemoteFilterSchema.nullish(),
+  projectName: z.string().nullish(),
+  projectMission: z.string().nullish(),
+  content: z.string().nullish(),
+  contentMarkdown: z.string().nullish(),
+  profile: z.string().nullish(),
+  salaryMin: optionalCoercedNumber(),
+  salaryMax: optionalCoercedNumber(),
+  salaryCurrency: z.string().nullish(),
+  locations: z.array(jtmsLocationSchema.nullable()).nullish(),
+  updatedAt: optionalCoercedNumber(),
+  createdAt: optionalCoercedNumber(),
 })
 
 export const jtmsResponseSchema = z.object({

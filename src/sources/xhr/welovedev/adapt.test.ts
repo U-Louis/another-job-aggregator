@@ -106,6 +106,31 @@ test("adapt maps remote policies from WeLoveDevs values", () => {
   assert.equal(mapRemotePolicy("occasionally"), "hybrid")
   assert.equal(mapRemotePolicy("no"), "onsite")
   assert.equal(mapRemotePolicy(undefined), "unknown")
+  assert.equal(mapRemotePolicy(null), "unknown")
+})
+
+test("adapt treats null salary, places, and details as missing", () => {
+  const offers = adapt({
+    hits: [
+      {
+        objectID: "6",
+        title: "Null Fields",
+        seoAlias: "null-fields",
+        publishDate: null,
+        createdAt: null,
+        descriptionPreview: null,
+        mdDescription: null,
+        formattedPlaces: ["Paris", null],
+        details: { remotePolicy: null, salary: null },
+        smallCompany: { companyName: null, seoAlias: null },
+      },
+    ],
+  })
+
+  assert.equal(offers[0]?.location, "Paris")
+  assert.equal(offers[0]?.salary, "")
+  assert.equal(offers[0]?.remote, "unknown")
+  assert.match(offers[0]?.company ?? "", /^unknown \(\d{5}\)$/)
 })
 
 test("adapt normalizes publishDate milliseconds to ISO 8601", () => {

@@ -44,10 +44,10 @@ export function formatSalary(job: AdzunaJob): string {
   const currency = job.salary_currency?.trim()
   const suffix = currency ? ` ${currency}` : ""
 
-  if (job.salary_min !== undefined && job.salary_max !== undefined) {
+  if (job.salary_min != null && job.salary_max != null) {
     return `${job.salary_min} - ${job.salary_max}${suffix}`
   }
-  if (job.salary_min !== undefined) {
+  if (job.salary_min != null) {
     return `${job.salary_min}+${suffix}`
   }
   return ""
@@ -66,7 +66,7 @@ function adaptJob(job: AdzunaJob): JobOffer {
     title,
     company,
     url: job.redirect_url,
-    location: job.location.display_name,
+    location: job.location?.display_name?.trim() ?? "",
     remote: "unknown",
     salary: formatSalary(job),
     description: stripHtml(job.description),

@@ -107,6 +107,36 @@ test("adapt maps remote policies from JTMS values", () => {
   assert.equal(mapRemotePolicy("no"), "onsite")
   assert.equal(mapRemotePolicy("unknown"), "unknown")
   assert.equal(mapRemotePolicy(undefined), "unknown")
+  assert.equal(mapRemotePolicy(null), "unknown")
+})
+
+test("adapt treats null location and salary fields as missing", () => {
+  const offers = adapt({
+    hits: [
+      {
+        objectID: "6",
+        title: "Null Fields",
+        slug: null,
+        locale: null,
+        remote: null,
+        projectName: "Acme",
+        projectMission: null,
+        content: null,
+        contentMarkdown: null,
+        profile: null,
+        salaryMin: null,
+        salaryMax: null,
+        salaryCurrency: null,
+        locations: [null, { formattedAddress: null, city: null, country: "France" }],
+        updatedAt: null,
+        createdAt: null,
+      },
+    ],
+  })
+
+  assert.equal(offers[0]?.location, "France")
+  assert.equal(offers[0]?.salary, "")
+  assert.equal(offers[0]?.remote, "unknown")
 })
 
 test("adapt normalizes unix timestamps to ISO 8601", () => {
