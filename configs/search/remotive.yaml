@@ -7,6 +7,6 @@ sources:
     enabled: true
     query:
       search: typescript symfony laravel javascript PHP developer
-      what_or: developpeur développement logiciel web typescript PHP symfony laravel javascript
+      what_or: developer developpeur développement logiciel web typescript PHP symfony laravel javascript software engineer
       what_or_remote: ''
       what_exclude_remote: ''

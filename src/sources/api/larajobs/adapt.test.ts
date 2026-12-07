@@ -1,11 +1,13 @@
 import assert from "node:assert/strict"
-import { readFileSync } from "node:fs"
 import { test } from "node:test"
 import { makeDedupKey } from "../../../core/normalize.ts"
-import { payloadPath } from "../../../payload-path.ts"
+import {
+  loadCapturedPayload,
+  missingPayloadSkip,
+} from "../../../test/captured-payload.ts"
 import { adapt, resolveRemote } from "./adapt.ts"
 
-const fixture = JSON.parse(readFileSync(payloadPath("larajobs"), "utf8"))
+const fixture = loadCapturedPayload("larajobs")
 
 function expectedUrl(raw: string): string {
   const url = new URL(raw)
@@ -17,7 +19,7 @@ function expectedUrl(raw: string): string {
   return url.toString()
 }
 
-test("adapt maps fixture jobs to JobOffer fields", () => {
+test("adapt maps fixture jobs to JobOffer fields", { skip: missingPayloadSkip("larajobs") }, () => {
   const offers = adapt(fixture)
 
   assert.ok(offers.length > 0)

@@ -1,14 +1,16 @@
 import assert from "node:assert/strict"
-import { readFileSync } from "node:fs"
 import { test } from "node:test"
 import { makeDedupKey } from "../../../core/normalize.ts"
-import { payloadPath } from "../../../payload-path.ts"
+import {
+  loadCapturedPayload,
+  missingPayloadSkip,
+} from "../../../test/captured-payload.ts"
 import { adapt, formatSalary } from "./adapt.ts"
 import type { RemoteOkJob } from "./schema.ts"
 
-const fixture = JSON.parse(readFileSync(payloadPath("remoteok-remote"), "utf8"))
+const fixture = loadCapturedPayload("remoteok-remote")
 
-test("adapt maps fixture jobs to JobOffer fields", () => {
+test("adapt maps fixture jobs to JobOffer fields", { skip: missingPayloadSkip("remoteok-remote") }, () => {
   const offers = adapt(fixture)
   const jobs = fixture.filter(
     (item: unknown) =>
@@ -39,7 +41,7 @@ test("adapt maps fixture jobs to JobOffer fields", () => {
   assert.ok(mapped.publishedAt.endsWith("Z"))
 })
 
-test("adapt skips metadata object at start of payload", () => {
+test("adapt skips metadata object at start of payload", { skip: missingPayloadSkip("remoteok-remote") }, () => {
   const offers = adapt(fixture)
 
   assert.ok(!offers.some((offer) => offer.title === "legal"))

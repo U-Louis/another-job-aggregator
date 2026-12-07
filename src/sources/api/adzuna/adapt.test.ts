@@ -1,14 +1,16 @@
 import assert from "node:assert/strict"
-import { readFileSync } from "node:fs"
 import { test } from "node:test"
 import { makeDedupKey } from "../../../core/normalize.ts"
-import { payloadPath } from "../../../payload-path.ts"
+import {
+  loadCapturedPayload,
+  missingPayloadSkip,
+} from "../../../test/captured-payload.ts"
 import { adapt, formatSalary } from "./adapt.ts"
 import type { AdzunaJob } from "./schema.ts"
 
-const fixture = JSON.parse(readFileSync(payloadPath("adzuna-remote"), "utf8"))
+const fixture = loadCapturedPayload("adzuna-remote")
 
-test("adapt maps fixture jobs to JobOffer fields", () => {
+test("adapt maps fixture jobs to JobOffer fields", { skip: missingPayloadSkip("adzuna-remote") }, () => {
   const offers = adapt(fixture)
 
   assert.equal(offers.length, fixture.results.length)
@@ -71,7 +73,7 @@ test("adapt strips HTML and decodes entities in descriptions", () => {
   assert.equal(offers[0]?.description, "Hello world & team's work")
 })
 
-test("adapt uses unknown company fallback with URL hash digits", () => {
+test("adapt uses unknown company fallback with URL hash digits", { skip: missingPayloadSkip("adzuna-remote") }, () => {
   const jobWithoutCompany = fixture.results.find(
     (job) => !job.company?.display_name?.trim(),
   )

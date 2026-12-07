@@ -1,14 +1,15 @@
 import assert from "node:assert/strict"
-import { readFileSync } from "node:fs"
 import { test } from "node:test"
 import { makeDedupKey } from "../../../core/normalize.ts"
-import { payloadPath } from "../../../payload-path.ts"
+import {
+  loadCapturedPayload,
+  missingPayloadSkip,
+} from "../../../test/captured-payload.ts"
 import { adapt, formatSalary } from "./adapt.ts"
-import type { LinkedInJob } from "./schema.ts"
 
-const fixture = JSON.parse(readFileSync(payloadPath("linkedin-remote"), "utf8"))
+const fixture = loadCapturedPayload("linkedin-remote")
 
-test("adapt maps fixture jobs to JobOffer fields", () => {
+test("adapt maps fixture jobs to JobOffer fields", { skip: missingPayloadSkip("linkedin-remote") }, () => {
   const offers = adapt(fixture)
 
   assert.equal(offers.length, fixture.length)

@@ -1,8 +1,10 @@
 import assert from "node:assert/strict"
-import { readFileSync } from "node:fs"
 import { test } from "node:test"
 import { makeDedupKey } from "../../../core/normalize.ts"
-import { payloadPath } from "../../../payload-path.ts"
+import {
+  loadCapturedPayload,
+  missingPayloadSkip,
+} from "../../../test/captured-payload.ts"
 import {
   adapt,
   buildJobUrl,
@@ -10,9 +12,9 @@ import {
   mapRemotePolicy,
 } from "./adapt.ts"
 
-const fixture = JSON.parse(readFileSync(payloadPath("wttj"), "utf8"))
+const fixture = loadCapturedPayload("wttj")
 
-test("adapt maps fixture jobs to JobOffer fields", () => {
+test("adapt maps fixture jobs to JobOffer fields", { skip: missingPayloadSkip("wttj") }, () => {
   const offers = adapt(fixture)
 
   assert.equal(offers.length, fixture.hits.length)

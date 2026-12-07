@@ -1,11 +1,13 @@
 import assert from "node:assert/strict"
-import { readFileSync } from "node:fs"
 import { test } from "node:test"
 import { makeDedupKey } from "../../../core/normalize.ts"
-import { payloadPath } from "../../../payload-path.ts"
+import {
+  loadCapturedPayload,
+  missingPayloadSkip,
+} from "../../../test/captured-payload.ts"
 import { adapt } from "./adapt.ts"
 
-const fixture = JSON.parse(readFileSync(payloadPath("weworkremotely"), "utf8"))
+const fixture = loadCapturedPayload("weworkremotely")
 
 function splitTitle(rawTitle: string): { company: string; title: string } {
   const separatorIndex = rawTitle.indexOf(": ")
@@ -18,7 +20,7 @@ function splitTitle(rawTitle: string): { company: string; title: string } {
   }
 }
 
-test("adapt maps fixture feed items to JobOffer fields", () => {
+test("adapt maps fixture feed items to JobOffer fields", { skip: missingPayloadSkip("weworkremotely") }, () => {
   const offers = adapt(fixture)
 
   assert.ok(offers.length > 0)
