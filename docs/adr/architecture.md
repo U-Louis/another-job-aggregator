@@ -141,7 +141,7 @@ Source jobs only sync Notion. Each one writes `review-created.json` (the pages t
 
 Cards are reviewed one at a time with a 5 s pause between them, and the model catalog is fetched once per run. Each cloud agent is archived after its reply, so finished agents do not count toward the simultaneous-agent cap.
 
-`CURSOR_API_KEY` lives in `.env.local` / the `ENVLOCAL` secret. An empty key or an empty `rules` list skips the call. A failed card leaves Status empty, is logged on the `review` job, and is not retried on a later run.
+`CURSOR_API_KEY` lives in `.env.local` / the `ENVLOCAL` secret. An empty key or an empty `rules` list skips the call. A retryable Cursor network error (`isRetryable`, or `Network request failed` from a send that never stored its local `bc-` id) is retried 3 times with exponential backoff in the same run. Archiving an id the server does not have is ignored. A card that still fails leaves Status empty, is logged on the `review` job, and is not retried on a later run.
 
 Search profiles live under `configs/search/`. The workflow matrix lists that folder only.
 

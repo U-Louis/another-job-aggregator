@@ -1,3 +1,8 @@
+import {
+  FETCH_BACKOFF_BASE_MS,
+  FETCH_MAX_RETRIES,
+} from "../types/fetch.ts"
+
 export type ReviewChatInput = {
   model: "grok-4.7"
   reasoningEffort: "medium"
@@ -93,6 +98,72 @@ export function cachedGrokMedium(
   return model
 }
 
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms))
+}
+
+function errorMessage(err: unknown): string {
+  return err instanceof Error ? err.message : String(err)
+}
+
+/**
+ * `Agent.create` mints a `bc-` id locally. The server row is created inside
+ * `send`. A dropped fetch is the SDK's retryable "Network request failed".
+ */
+export function isRetryableCursorError(err: unknown): boolean {
+  if (
+    typeof err === "object" &&
+    err !== null &&
+    "isRetryable" in err &&
+    (err as { isRetryable?: unknown }).isRetryable === true
+  ) {
+    return true
+  }
+  return err instanceof Error && err.message === "Network request failed"
+}
+
+/** Archive 404: that id was never stored, so it holds no agent-cap slot. */
+export function isMissingCursorAgent(err: unknown): boolean {
+  if (typeof err !== "object" || err === null) {
+    return false
+  }
+  if ("code" in err && (err as { code?: unknown }).code === "agent_not_found") {
+    return true
+  }
+  return errorMessage(err).includes("[agent_not_found]")
+}
+
+export async function withCursorRetry<T>(
+  operation: () => Promise<T>,
+  options?: {
+    pause?: (ms: number) => Promise<void>
+    onRetry?: (err: unknown) => void
+  },
+): Promise<T> {
+  const pause = options?.pause ?? sleep
+  const onRetry =
+    options?.onRetry ??
+    ((err: unknown) => {
+      console.warn(`Cursor review request failed (${errorMessage(err)}), retrying`)
+    })
+  let lastError: unknown
+  for (let attempt = 0; attempt <= FETCH_MAX_RETRIES; attempt++) {
+    if (attempt > 0) {
+      await pause(FETCH_BACKOFF_BASE_MS * 2 ** (attempt - 1))
+    }
+    try {
+      return await operation()
+    } catch (err) {
+      lastError = err
+      if (!isRetryableCursorError(err) || attempt >= FETCH_MAX_RETRIES) {
+        throw err
+      }
+      onRetry(err)
+    }
+  }
+  throw lastError
+}
+
 export async function promptCursor(
   apiKey: string,
   system: string,
@@ -102,24 +173,39 @@ export async function promptCursor(
   const model = await cachedGrokMedium(apiKey, () => Cursor.models.list({ apiKey }))
   // Agent.prompt() only disconnects; the cloud agent stays alive and counts
   // toward the plan's simultaneous-agent cap. Archive it after each reply.
-  const agent = await Agent.create({ apiKey, model, cloud: { repos: [] } })
-  try {
-    const run = await agent.send(`${system}\n\n${JSON_INSTRUCTION}\n\n${user}`)
-    const result = await run.wait()
-    if (result.status !== "finished" || typeof result.result !== "string") {
-      throw new Error(result.error?.message ?? `Cursor review run ${result.status}`)
-    }
-    return result.result
-  } finally {
-    await agent[Symbol.asyncDispose]()
+  // A dropped send never stores the local `bc-` id, so archive then 404s.
+  return withCursorRetry(async () => {
+    const agent = await Agent.create({ apiKey, model, cloud: { repos: [] } })
     try {
-      await Agent.archive(agent.agentId, { apiKey })
-    } catch (err) {
-      console.warn(
-        `Cursor agent ${agent.agentId} was not archived: ${err instanceof Error ? err.message : String(err)}`,
-      )
+      const run = await agent.send(`${system}\n\n${JSON_INSTRUCTION}\n\n${user}`)
+      const result = await run.wait()
+      if (result.status !== "finished" || typeof result.result !== "string") {
+        throw new Error(result.error?.message ?? `Cursor review run ${result.status}`)
+      }
+      return result.result
+    } finally {
+      try {
+        await agent[Symbol.asyncDispose]()
+      } catch {
+        // Dispose only drops the local handle. Archive still has to run.
+      }
+      try {
+        await withCursorRetry(() => Agent.archive(agent.agentId, { apiKey }), {
+          onRetry: (err) => {
+            console.warn(
+              `Cursor agent ${agent.agentId} archive failed (${errorMessage(err)}), retrying`,
+            )
+          },
+        })
+      } catch (err) {
+        if (!isMissingCursorAgent(err)) {
+          console.warn(
+            `Cursor agent ${agent.agentId} was not archived: ${errorMessage(err)}`,
+          )
+        }
+      }
     }
-  }
+  })
 }
 
 export async function completeCursorReview(

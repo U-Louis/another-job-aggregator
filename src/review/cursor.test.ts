@@ -1,9 +1,15 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import {
+  FETCH_BACKOFF_BASE_MS,
+  FETCH_MAX_RETRIES,
+} from "../types/fetch.ts"
+import {
   cachedGrokMedium,
   completeCursorReview,
+  isMissingCursorAgent,
   selectGrokMedium,
+  withCursorRetry,
   type ReviewChatInput,
 } from "./cursor.ts"
 
@@ -118,4 +124,86 @@ test("completeCursorReview rejects a reply that is not JSON", async () => {
     () => completeCursorReview("cursor_test", input, async () => "keep it"),
     /not JSON/,
   )
+})
+
+test("withCursorRetry retries a retryable Cursor error with fetch backoff", async () => {
+  const pauses: number[] = []
+  let attempts = 0
+  const value = await withCursorRetry(
+    async () => {
+      attempts += 1
+      if (attempts < 3) {
+        throw Object.assign(new Error("socket hang up"), { isRetryable: true })
+      }
+      return "ok"
+    },
+    {
+      pause: async (ms) => {
+        pauses.push(ms)
+      },
+      onRetry: () => {},
+    },
+  )
+
+  assert.equal(value, "ok")
+  assert.equal(attempts, 3)
+  assert.deepEqual(pauses, [FETCH_BACKOFF_BASE_MS, FETCH_BACKOFF_BASE_MS * 2])
+})
+
+test("withCursorRetry retries a bare Network request failed error", async () => {
+  let attempts = 0
+  const value = await withCursorRetry(
+    async () => {
+      attempts += 1
+      if (attempts === 1) {
+        throw new Error("Network request failed")
+      }
+      return "ok"
+    },
+    { pause: async () => {}, onRetry: () => {} },
+  )
+
+  assert.equal(value, "ok")
+  assert.equal(attempts, 2)
+})
+
+test("withCursorRetry does not retry a finished run failure", async () => {
+  let attempts = 0
+  await assert.rejects(
+    () =>
+      withCursorRetry(
+        async () => {
+          attempts += 1
+          throw new Error("Cursor review run error")
+        },
+        { pause: async () => {}, onRetry: () => {} },
+      ),
+    /Cursor review run error/,
+  )
+  assert.equal(attempts, 1)
+})
+
+test("withCursorRetry stops after the fetch retry budget", async () => {
+  let attempts = 0
+  await assert.rejects(
+    () =>
+      withCursorRetry(
+        async () => {
+          attempts += 1
+          throw new Error("Network request failed")
+        },
+        { pause: async () => {}, onRetry: () => {} },
+      ),
+    /Network request failed/,
+  )
+  assert.equal(attempts, FETCH_MAX_RETRIES + 1)
+})
+
+test("isMissingCursorAgent matches an archive 404 and ignores other errors", () => {
+  const missing = Object.assign(new Error("[agent_not_found] Agent not found"), {
+    code: "agent_not_found",
+  })
+  assert.equal(isMissingCursorAgent(missing), true)
+  assert.equal(isMissingCursorAgent(new Error("[agent_not_found] Agent not found")), true)
+  assert.equal(isMissingCursorAgent(new Error("Network request failed")), false)
 })
