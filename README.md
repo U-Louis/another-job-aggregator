@@ -1,14 +1,10 @@
-# 🚀 Another Job Aggregator
+# Another Job Aggregator
 
-> Automating the job search hassle by centralizing and aggregating listings across multiple job boards into one seamless workspace.
+ETL for job-board listings. Each board is an adapter. GitHub Actions runs the fetch. Notion stores the rows. A small UI reads that database.
 
-## 📌 Overview
+The data set is a job search. The part worth reading is the pipeline: fetch, normalize, and keep one row per offer.
 
-**Another Job Aggregator** is an automation tool designed to streamline job hunting. Instead of manually checking dozens of job boards every day, this application scrapes, aggregates, and organizes job openings into a single consolidated pipeline.
-
----
-
-## ⚙️ How It Works
+## How it works
 
 Architecture is a simple **ETL** pattern:
 
@@ -18,7 +14,7 @@ Architecture is a simple **ETL** pattern:
 
 * **Computation:** Meant to be done in GitHub Actions. Simple, and free minutes are way enough.
 * **Storage:** Stored in a Notion DB — easy, free, and flexible.
-* **Adapters:** Includes versatile adapters for different categories of datasources (building a new one requires implementing a specific adapter).
+* **Adapters:** Includes versatile adapters for different categories of data sources (building a new one requires implementing a specific adapter).
 
 ### Custom HMI
 Crawling the Notion DB directly was unpleasant, so I built a little HMI inspired by *Among Us*. More fun — one shouldn't underestimate morale!
