@@ -1,0 +1,69 @@
+coreTechs:
+  - php
+  - laravel
+  - symfony
+  - vue
+  - javascript
+  - typescript
+
+departments:
+  - "14"
+  - "27"
+  - "50"
+  - "61"
+  - "76"
+
+departmentNames:
+  - calvados
+  - eure
+  - manche
+  - orne
+  - seine-maritime
+
+cities:
+  - caen
+  - cherbourg
+  - rouen
+  - le havre
+  - alencon
+  - evreux
+  - dieppe
+  - saint-lo
+  - lisieux
+  - bayeux
+  - flers
+  - argentan
+  - herouville-saint-clair
+  - ouistreham
+  - deauville
+  - honfleur
+  - granville
+  - coutances
+  - avranches
+  - falaise
+  - vernon
+  - louviers
+  - elbeuf
+  - fecamp
+  - yvetot
+
+ignoredStack:
+  - slack
+  - microsoft teams
+  - zoom
+  - mailchimp
+  - salesforce
+  - hubspot
+  - marketo
+  - pipedrive
+  - intercom
+  - zendesk
+  - notion
+  - trello
+  - asana
+  - jira
+  - confluence
+  - figma
+  - google analytics
+  - google docs
+  - google drive

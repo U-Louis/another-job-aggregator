@@ -51,6 +51,14 @@ TypeScript (ESM) · Zod · native fetch · `@notionhq/client` · `node:test` · 
 node_modules/  dist/  .env  .env.local  *.log  .DS_Store  coverage/  .cache/
 ```
 
+## Company module
+
+Local only. Separate from the job pipeline, Notion, and `aggregate.yml`. Store is `data/companies/` (gitignored): `sightings.json` is the source of truth, `companies.json` is recomputed on import. Interest defaults live in `configs/companies/interest.yaml`.
+
+CLI: `npm run companies -- fetch --conf configs/companies/<source>.yaml`, `import --source <id> <payload.json>`, `list`, `page`, `mark <domain> <status>`. `page` writes `data/companies/index.html`, a filterable table of the same in-scope companies as `list`.
+
+French company directories are the first sources: WeLoveDevs and Welcome to the Jungle. Each adapter is written from a captured payload under `payloads/companies/`. A company matches when PHP, Laravel, Symfony, Vue, JavaScript, or TypeScript was declared or listed as hiring, and the office is in Normandy or the company is in France (including remote that includes France).
+
 ## Constraints
 
 - Git: handled manually, agent does not commit/push unless asked

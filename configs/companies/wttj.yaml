@@ -1,0 +1,12 @@
+source: wttj
+# French companies (offices.country_code). Each hit is enriched with the public organization website.
+query:
+  queries:
+    - laravel
+    - symfony
+    - vue
+    - php
+    - typescript
+  hits_per_page: 20
+  max_pages: 10
+  country_code: FR

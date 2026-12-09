@@ -222,6 +222,6 @@ Caching: npm (`setup-node`).
 
 ## Out of scope
 
-- Persisted JSON dumps of fetched offers
+- Persisted JSON dumps of fetched offers. The company module is a separate local tool and stores sightings and companies under `data/companies/` (gitignored). It does not write through the job pipeline.
 - CI test gate (tests exist, run manually)
 - `test-payload.yml` GHA workflow

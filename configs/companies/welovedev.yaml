@@ -1,0 +1,11 @@
+source: welovedev
+# Each query is one Algolia page of hits_per_page. Raise max_pages to walk further.
+query:
+  queries:
+    - laravel
+    - symfony
+    - vue
+    - php
+    - typescript
+  hits_per_page: 50
+  max_pages: 10
