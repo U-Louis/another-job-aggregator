@@ -4,6 +4,8 @@ ETL for job-board listings. Each board is an adapter. GitHub Actions runs the fe
 
 The data set is a job search. The part worth reading is the pipeline: fetch, normalize, and keep one row per offer.
 
+If I wrote to you, there's a good chance it is thanks to this !
+
 ## How it works
 
 Architecture is a simple **ETL** pattern:
