@@ -1,0 +1,12 @@
+forbiddenStringsFrom: shared-forbidden-strings.yaml
+
+sources:
+  - id: ashbyhq
+    type: api
+    provider: ashbyhq
+    enabled: true
+    query:
+      board: Ashby
+      what_or: developer developpeur développement logiciel software web typescript PHP symfony laravel javascript engineer
+      what_or_remote: ''
+      what_exclude_remote: ''

@@ -34,6 +34,7 @@ TypeScript (ESM) · Zod · native fetch · `@notionhq/client` · `node:test` · 
 | 12 | LaraJobs API provider (`provider: larajobs`) + search conf | done |
 | 13 | Symfony Jobs RSS provider (`provider: symfony`) + search conf | done |
 | 14 | Himalayas API provider (`provider: himalayas`) + search conf | done |
+| 15 | Ashby job board API provider (`provider: ashbyhq`) + search conf | done |
 
 ## Unit tests (hand-run, no CI gate)
 
